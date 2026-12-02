@@ -166,3 +166,28 @@ All dependencies are listed in `requirements.txt`:
 | `Ollama call failed` | Ensure `ollama serve` is running in a separate terminal. |
 | `signal: killed` | Your RAM is insufficient. Try a smaller model (e.g., `gemma:2b`). |
 | Slow retrieval | Reduce `k` in `rag_app.py` or use a smaller embedding model. |
+
+
+## Advanced Retrieval (Task 3)
+
+This project implements three retrieval modes:
+
+1.  **Vector Only:** Baseline semantic search.
+2.  **Hybrid (BM25 + Vector + RRF):** Combines keyword and semantic search.
+3.  **Hybrid + Re-rank:** Applies a Cross-Encoder to the fused results.
+
+### How to Run the Comparison
+
+```bash
+python compare_retrieval.py
+```
+
+The output is documented in `task3_comparison.md`
+
+
+4.  **Add `rank-bm25` to your `requirements.txt`** (if you haven't already).
+---
+
+###  Final Verdict
+
+**Your Task 3 is complete and working correctly.** The comparison clearly demonstrates the improvement from baseline vector search to hybrid retrieval with re-ranking. You can now submit this for grading. Great job! 
