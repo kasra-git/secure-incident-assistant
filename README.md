@@ -187,7 +187,3 @@ The output is documented in `task3_comparison.md`
 
 4.  **Add `rank-bm25` to your `requirements.txt`** (if you haven't already).
 ---
-
-###  Final Verdict
-
-**Your Task 3 is complete and working correctly.** The comparison clearly demonstrates the improvement from baseline vector search to hybrid retrieval with re-ranking. You can now submit this for grading. Great job! 
