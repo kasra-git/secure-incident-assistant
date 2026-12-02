@@ -1,0 +1,26 @@
+# Virtual Environment
+.venv/
+venv/
+env/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Environment Variables (DO NOT UPLOAD)
+.env
+
+# Vector Database (too large to upload)
+chroma_db/
+
+# Dataset (too large / private)
+data/
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
