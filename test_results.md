@@ -1,11 +1,7 @@
-/home/****/Documents/Apa/rag_app.py:5: DeprecationWarning: `langchain-community` is being sunset and is no longer actively maintained. See https://github.com/langchain-ai/langchain-community/issues/674 for details and migration guidance toward standalone integration packages.
-  from langchain_community.embeddings import HuggingFaceEmbeddings
-Loading weights: 100%|██████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████████| 103/103 [00:00<00:00, 20434.86it/s]
-Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
 === BASELINE RAG TEST RESULTS ===
 
 ❓ Question: What specific CVE vulnerability was exploited on the internet-facing Confluence server?
-💡 Answer: CVE-2023-22527
+💡 Answer: According to the provided context, the specific CVE vulnerability exploited on the internet-facing Confluence server is CVE-2023-22527, a server-side template injection vulnerability.
 📚 Sources:
    - Confluence Exploit Leads to LockBit Ransomware (dfir_004) [Score: 0.4295]
      Excerpt: Confluence RCE Exploitation
@@ -33,9 +29,25 @@ Case Summary
 In late June 2024, an unpatched Confluence server was compromised via CVE-2023-22527, a
 template injection vulnerability, first from...
 
+   - Confluence Exploit Leads to LockBit Ransomware (dfir_004) [Score: 0.6365]
+     Excerpt: If you would like to get an email when we publish a new report, please subscribe here.
+
+Analysts
+Analysis and reporting completed by Angelo Violetti, @malforsec, teddy_ROxPin
+
+Initial Access
+In early February 2024, we identified a security breach originating from an exposed Windows server. The serve...
+
+   - Another Confluence Bites the Dust: Falling to ELPACO-team Ransomware (dfir_001) [Score: 0.6725]
+     Excerpt: Confluence application:
+Figure: Web server sub-processes spawned from exploitation.
+Account Discovery Using DIR, WHOAMI, and NET
+On the second day of the intrusion, Confluence was exploited multiple times over a roughly twenty-
+minute period from the IP address 109.160.16.68 No link was found from t...
+
 --------------------------------------------------
 ❓ Question: What tool did the threat actor use to scan the network and enumerate SMB shares?
-💡 Answer: The tool used by the threat actor to scan the network and enumerate SMB shares was SoftPerfect's NetScan.
+💡 Answer: The threat actor used SoftPerfect's NetScan to scan the network and enumerate SMB shares.
 📚 Sources:
    - Another Confluence Bites the Dust: Falling to ELPACO-team Ransomware (dfir_001) [Score: 0.6173]
      Excerpt: primary vector for the remainder Of the intrusion, the threat actor pivoted to widespread discovery.
@@ -51,9 +63,25 @@ actor...
 systeminfo
 Following that, the threat actor leveraged PowerShell to enumerate domain computers and user objects, query and export DNS zone data from a domain controller, identify accessible SMB shares, and run the same SPN enumeration script observed earlier in t...
 
+   - Another Confluence Bites the Dust: Falling to ELPACO-team Ransomware (dfir_001) [Score: 0.6663]
+     Excerpt: Products
+Services
+I:
+Company
+Analysts
+Access DFIR Labs
+Get in Touch
+the re-installatlon Ot AnyDesk as a service (delivered via the Metasploit C2) for persistent remote
+access.
+Having established an alternative means Of access running as system, which then became their
+primary vector for the remainde...
+
+   - From Bing Search to Ransomware: Bumblebee and AdaptixC2 Deliver Akira (dfir_005) [Score: 0.7174]
+     Excerpt: Shortly after, Invoke-Sharefinder was executed to enumerate accessible SMB shares. Invoke-ShareFinder is a reconnaissance utility designed to enumerate accessible network file shares (SMB) across a domain. It was originally developed as part of the PowerView module within the PowerSploit framework,...
+
 --------------------------------------------------
 ❓ Question: What is the name of the proxy tool dropped as svhost.exe?
-💡 Answer: QDoor.
+💡 Answer: The name of the proxy tool dropped as svhost.exe is QDoor.
 📚 Sources:
    - Fake Zoom Ends in BlackSuit Ransomware (dfir_007) [Score: 0.8683]
      Excerpt: On one domain controller and a backup server the threat actor dropped a binary svhost.exe. This file was a proxy tool know as QDoor. The threat actors executed this file using WMIC on the hosts and passed an IP address to provide a remote server for QDoor to proxy traffic to. Using this tunnel the t...
@@ -84,9 +112,25 @@ Remote service creation:
 
 This kind of remote service creation can also be identified over the network with IDS detections such as ET RPC DCERPC SVCCTL – Remote Service Control Manager...
 
+   - Another Confluence Bites the Dust: Falling to ELPACO-team Ransomware (dfir_001) [Score: 1.0156]
+     Excerpt: The Everything64.dll file was extracted using the password "7595128543001923103"
+After extracting the files, the "svhostss.exe" file was executed as a child process of ELPACO-
+team .exe
+The svhostss.exe process then executed itself as a child process several more times, about 45
+seconds later, with...
+
+   - Cobalt Strike and a Pair of SOCKS Lead to LockBit Ransomware (dfir_008) [Score: 1.0215]
+     Excerpt: During this activity, process injection was observed, with the threat actor targeting legitimate processes such as svchost.exe. The injection activity allowed them to run malicious code within trusted system processes.
+
+
+
+
+
+Communication with these command and control servers continued over the leng...
+
 --------------------------------------------------
 ❓ Question: What is the alternative name for the ValleyRAT backdoor mentioned in the report?
-💡 Answer: The alternative name for the ValleyRAT backdoor mentioned in the report is "Winos" or "Winos4.O".
+💡 Answer: According to the provided context, the alternative name for the ValleyRAT backdoor is "Winos" or "Winos4.O".
 📚 Sources:
    - Cracking ValleyRAT: From Builder Secrets to Kernel Rootkits (analysis_001) [Score: 0.7669]
      Excerpt: sources. However, after the initial survey, we realized that despite the first report related to
@@ -106,9 +150,23 @@ groups like Silver Fox, the current situation makes such attribution unreliable.
 compile. modify, and deploy ValleyRAT independently, blurring previous indicators and making
 traditional attri...
 
+   - Cracking ValleyRAT: From Builder Secrets to Kernel Rootkits (analysis_001) [Score: 0.8187]
+     Excerpt: time the ValleyRAT builder first appeared publicly. This clearly reflects the growing adoption of
+this modular backdoor.
+https ://research meckpoint.com/'202S/cracking-valleyrat- frorn- bu de r-secrets-to- kern I
+11/19/26, 2:50 PM
+Cracking From Builder Secrets to Kernel
+ValleyRAT Plugin Detection IT...
+
+   - Cracking ValleyRAT: From Builder Secrets to Kernel Rootkits (analysis_001) [Score: 0.8836]
+     Excerpt: in ValleyRAT activity is not only expected but likely inevitable, especially as more actors
+experiment with the leaked tooling.
+Finally, the public availability of both the builder and the source code complicates attribution.
+While ValleyRAT has historically been linked to Chinese-affiliated threat...
+
 --------------------------------------------------
 ❓ Question: What is the due date for remediation of CVE-2026-104935 according to CISA?
-💡 Answer: I don't know. The provided documents do not contain enough evidence. There is no mention of CVE-2026-104935 in the provided context.
+💡 Answer: I don't know. The provided documents do not contain enough evidence.
 📚 Sources:
    - PHP Memory Corruption Vulnerability (kev_015) [Score: 0.8684]
      Excerpt: ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ;  https://nvd.nist.gov/vuln/detail/CVE-...
@@ -119,9 +177,16 @@ traditional attri...
    - SignalWire FreeSwitch Code Injection Vulnerability (kev_012) [Score: 0.8745]
      Excerpt: ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk ; https://nvd.nist.gov/vuln/detail/CVE-2...
 
+   - Ivanti Connect Secure Missing Authentication for Critical Function Vulnerability (kev_002) [Score: 0.8942]
+     Excerpt: https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-Connect-Secure-CVE-2026-104935?language=en_US ; https://www.cisa.gov/news-events/alerts/2026/10/13/cisa-urges-patching-newly-exploited-vulnerability-ivanti-connect-secure ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prio...
+
+   - Microsoft SharePoint Code Injection Vulnerability (kev_005) [Score: 0.9318]
+     Excerpt: Notes:
+https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-65660 ; ; BOD 26-04: https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk ; Forensics Triage Requirements: https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-pri...
+
 --------------------------------------------------
 ❓ Question: What is the recommended firewall rule to block the APT29 malware?
-💡 Answer: I don't know. The provided documents do not contain enough evidence to recommend a specific firewall rule to block the APT29 malware.
+💡 Answer: I don't know. The provided documents do not contain enough evidence to recommend a specific firewall rule to block APT29 malware.
 📚 Sources:
    - Cracking ValleyRAT: From Builder Secrets to Kernel Rootkits (analysis_001) [Score: 1.096]
      Excerpt: major component of its architecture. We analyzed all available plugins, documented their
@@ -141,3 +206,24 @@ available malware framework with an active and accelerating p...
 defensive measures across the security community.
 Throughout the analysis, one theme remains consistent: the developers behind ValleyRAT
 possess a deep understanding of internal Windows mechanisms. Many plug...
+
+   - Another Confluence Bites the Dust: Falling to ELPACO-team Ransomware (dfir_001) [Score: 1.2241]
+     Excerpt: spider 32. dll
+f63Sd1c916a7cS6678f08d1d998e7ce4
+3SffSSbcf493e1b936dc6e978a981ee2a7S543a1
+netscan. exe
+e7aaS6C8c81ba4fcd8d166501b90fc06
+Read our latest report Click here
+https conn uence- dust-falling-to- d paco- ranwmware/
+11/19/26, 1:53 PM
+REPORT
+Public Reports
+Another Confluence Bites the Dust: to...
+
+   - Apache ActiveMQ Exploit Leads to LockBit Ransomware (dfir_003) [Score: 1.232]
+     Excerpt: bef37fa2-f205-4a7b-b484-0759bfd5f86f : PUA - Advanced IP Scanner Execution
+b52e84a3-029e-4529-b09b-71d19dd27e94 : Remote Access Tool - AnyDesk Execution
+4d07b1f4-cb00-4470-b9f8-b0191d48ff52 : DNS Query To Remote Access Software Domain From Non-Browser App
+cde0a575-7d3d-4a49-9817-b8004a7bf105 : Uncom...
+
+--------------------------------------------------
