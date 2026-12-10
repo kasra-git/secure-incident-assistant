@@ -183,7 +183,3 @@ python compare_retrieval.py
 ```
 
 The output is documented in `task3_comparison.md`
-
-
-4.  **Add `rank-bm25` to your `requirements.txt`** (if you haven't already).
----
