@@ -1,185 +1,170 @@
-# Baseline RAG System - Secure Incident Knowledge Assistant
+<div align="center">
 
-## Project Overview
+# 🛡️ Secure Incident Knowledge Assistant
 
-This project implements a **local Retrieval-Augmented Generation (RAG)** system that answers questions about cybersecurity incidents. It uses a curated dataset of **31 documents** (10 DFIR incident reports, 20 CISA KEV vulnerability advisories, and 1 malware analysis report) to provide grounded, evidence-based answers.
+**Ask questions about cybersecurity incidents. Get answers with sources, or an honest “I don’t know”.**
 
-The system is designed to:
+[Quick Start](#quick-start) · [How It Works](#how-it-works) · [Agent](#react-agent) · [Results](#test-results) · [Troubleshooting](#troubleshooting)
 
-- Ingest and chunk documents with full metadata preservation.
-- Generate local embeddings and store them in a local vector database.
-- Retrieve the top-k most relevant chunks for a given question.
-- Generate answers using a local LLM, strictly based on the retrieved context.
-- Explicitly refuse to answer when the provided documents do not contain sufficient evidence.
+</div>
 
 ---
+
+A **local Retrieval-Augmented Generation (RAG)** system built on DFIR reports, CISA KEV advisories and malware analysis.
+
+## Example
+
+```text
+❓ What is the alternative name for the ValleyRAT backdoor mentioned in the report?
+💡 Winos or Winos4.O.
+📚 Cracking ValleyRAT: From Builder Secrets to Kernel Rootkits (analysis_001) [Score: 0.7669]
+```
+
+## Features
+
+- **Fully local inference:** no external LLM API calls.
+- **Curated dataset of 31 documents:** 10 DFIR incident reports, 20 CISA KEV advisories and 1 malware analysis report.
+- **Metadata preserved** through ingestion and chunking.
+- **Grounded answers:** generated strictly from retrieved context.
+- **Safe refusal** when evidence is insufficient.
+- **Three retrieval modes** and a bounded **ReAct agent** with session memory.
 
 ## Architecture
 
-| Component | Technology | Description |
+```mermaid
+flowchart LR
+    A[Documents + metadata] --> B[Chunking] --> C[Embeddings] --> D[(ChromaDB)]
+    Q[Question] --> R[Retriever]
+    D --> R
+    R -->|enough evidence| L[Llama 3] --> G[Answer + sources]
+    R -->|weak match| X[Refusal]
+```
+
+| Component | Technology | Details |
 | :--- | :--- | :--- |
-| **Data** | 31 `.txt` files + `metadata.json` | DFIR reports, CISA KEV advisories, and malware analysis. |
-| **Chunking** | `RecursiveCharacterTextSplitter` | `chunk_size=1000`, `chunk_overlap=200`. |
-| **Embeddings** | `all-MiniLM-L6-v2` | Local, free, and fast embedding model. |
-| **Vector Store** | `ChromaDB` | Local persistent vector database (`./chroma_db`). |
-| **LLM** | `Llama 3` via `Ollama` | Local inference (no external API calls). |
-| **Retrieval** | Top-k (k=5) | Similarity search with score threshold for refusal. |
+| Data | `.txt` files + `metadata.json` | DFIR reports, KEV advisories, malware analysis |
+| Chunking | `RecursiveCharacterTextSplitter` | Size 1000, overlap 200 |
+| Embeddings | `all-MiniLM-L6-v2` | Local, free and fast |
+| Vector store | ChromaDB | Persisted in `./chroma_db` |
+| LLM | Llama 3 via Ollama | Local inference |
+| Retrieval | Top-k similarity (k=5) | Score threshold for refusal |
 
----
+## Quick Start
 
-## Setup Instructions
+### 1. Install dependencies
 
-### 1. Install Python Dependencies
-
-Ensure you have Python 3.9+ installed. Then, create a virtual environment and install the required packages:
+Requires Python 3.9+.
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-### 2. Install Ollama (Local LLM)
+### 2. Install the local LLM
 
-Download and install Ollama from [ollama.com](https://ollama.com). After installation, pull the Llama 3 model:
+Install [Ollama](https://ollama.com), then pull Llama 3:
 
 ```bash
 ollama pull llama3
 ```
 
-> **Note:** If your network is slow, you can use a smaller model like `gemma:2b` and change the model name in `rag_app.py`.
+> **Tip:** On a slow network, use a smaller model such as `gemma:2b` and update the model name in `rag_app.py`.
 
-### 3. Verify Dataset
-
-Ensure your `data/` folder contains the following structure:
+### 3. Check the dataset
 
 ```text
 data/
-├── documents/          # 31 .txt files (dfir_001.txt ... kev_020.txt)
-├── metadata.json       # The metadata for all 31 documents
-└── questions.md        # (Optional) The test questions
+├── documents/       # 31 .txt files (dfir_001.txt … kev_020.txt)
+├── metadata.json    # Metadata for all documents
+└── questions.md     # Test questions (optional)
 ```
 
----
-
-## How to Run
-
-### Step 1: Build the Vector Database
-
-This command reads all `.txt` files, splits them into chunks, generates embeddings, and saves them to ChromaDB.
+### 4. Build and run
 
 ```bash
-python build_db.py
+python build_db.py   # Chunk, embed and store the documents
+python rag_app.py    # Run the test questions
 ```
 
-### Step 2: Run the RAG Assistant
+## How It Works
 
-This command runs the test script, which includes 5 answerable questions and 2 unanswerable questions (to demonstrate the refusal mechanism).
+**Chunking:** 1000-character chunks with 200-character overlap. Each chunk keeps `doc_id`, `chunk_id`, `title`, `source`, `publisher` and `page`.
 
-```bash
-python rag_app.py
-```
+**Retrieval:** The top 5 chunks are retrieved per question. If the best match has a distance score above `1.5`, the system returns “Insufficient evidence”.
 
----
+**Generation:** A strict prompt limits hallucination:
 
-## Implementation Details
+> Answer the question using ONLY the provided context. If the context does not contain the answer, say exactly 'I don't know. The provided documents do not contain enough evidence.'
 
-### File Structure
+## Retrieval Modes
 
-```text
-project/
-├── data/
-│   ├── documents/          # 31 .txt files
-│   ├── metadata.json       # Metadata with doc_id, title, source, etc.
-│   └── questions.md        # Test questions
-├── chroma_db/              # Auto-generated vector database
-├── ingest.py               # Chunking logic
-├── build_db.py             # Embedding and DB creation
-├── rag_app.py              # Main RAG application
-├── requirements.txt        # Dependencies
-├── test_results.md         # Output of the test run (proof of work)
-└── README.md               # This file
-```
-
-### Chunking Strategy
-
-- **Chunk Size:** 1000 characters.
-- **Chunk Overlap:** 200 characters.
-- **Metadata preserved per chunk:** `doc_id`, `chunk_id`, `title`, `source`, `publisher`, `page`.
-
-### Retrieval Strategy
-
-- **Top-k:** 5 chunks are retrieved for each question.
-- **Score Threshold:** If the best match has a distance score > 1.5, the system returns "Insufficient evidence".
-
-### Answer Generation
-
-The prompt is strictly defined to prevent hallucination:
-
-> "Answer the question using ONLY the provided context. If the context does not contain the answer, say exactly 'I don't know. The provided documents do not contain enough evidence.'"
-
----
-
-## Test Results Summary
-
-The system was tested with 5 answerable questions and 2 unanswerable questions. Below is a summary of the results.
-
-| # | Question | Result | Retrieved Source |
-|---|----------|--------|------------------|
-| 1 | What CVE was exploited on the Confluence server? | ✅ Correct (CVE-2023-22527) | dfir_004 |
-| 2 | What tool was used to scan SMB shares? | ✅ Correct (SoftPerfect NetScan) | dfir_001 |
-| 3 | What is the proxy tool dropped as svhost.exe? | ✅ Correct (QDoor) | dfir_007 |
-| 4 | What is the alternative name for ValleyRAT? | ✅ Correct (Winos/Winos4.0) | analysis_001 |
-| 5 | What is the due date for CVE-2026-104935? | ⚠️ Refused (Insufficient evidence) | kev_002 (Wrong doc) |
-| 6 | What firewall rule blocks APT29? | ✅ Refused (Insufficient evidence) | None |
-
-> **Note:** Question 5 refused to answer because the correct document (`kev_001`) was not retrieved. This demonstrates the system's safety mechanism works: it does not hallucinate an answer when the correct evidence is missing.
-
-## Evidence of Test Run
-
-The full output of the test run is saved in `test_results.md`. A sample is shown below:
-
-```text
-❓ Question: What is the alternative name for the ValleyRAT backdoor mentioned in the report?
-💡 Answer: Winos or Winos4.O.
-📚 Sources:
-   - Cracking ValleyRAT: From Builder Secrets to Kernel Rootkits (analysis_001) [Score: 0.7669]
-     Excerpt: known ValleyRAT backdoor, also referred to as Winos or Winos4.O. as the final stage...
-```
-
-## Dependencies
-
-All dependencies are listed in `requirements.txt`:
-
-- langchain
-- langchain-community
-- langchain-text-splitters
-- chromadb
-- sentence-transformers
-- ollama
-
-## Troubleshooting
-
-| Issue | Solution |
-|-------|----------|
-| `ModuleNotFoundError` | Run `pip install -r requirements.txt` again. |
-| `Ollama call failed` | Ensure `ollama serve` is running in a separate terminal. |
-| `signal: killed` | Your RAM is insufficient. Try a smaller model (e.g., `gemma:2b`). |
-| Slow retrieval | Reduce `k` in `rag_app.py` or use a smaller embedding model. |
-
-
-## Advanced Retrieval (Task 3)
-
-This project implements three retrieval modes:
-
-1.  **Vector Only:** Baseline semantic search.
-2.  **Hybrid (BM25 + Vector + RRF):** Combines keyword and semantic search.
-3.  **Hybrid + Re-rank:** Applies a Cross-Encoder to the fused results.
-
-### How to Run the Comparison
+| Mode | Description |
+| :--- | :--- |
+| Vector Only | Baseline semantic search |
+| Hybrid | BM25 + vector search, fused with Reciprocal Rank Fusion (RRF) |
+| Hybrid + Re-rank | Cross-Encoder re-ranking of the fused results |
 
 ```bash
 python compare_retrieval.py
 ```
 
-The output is documented in `task3_comparison.md`
+Results are documented in `task3_comparison.md`.
+
+## ReAct Agent
+
+A bounded agent that combines baseline RAG, advanced retrieval and session memory.
+
+```mermaid
+flowchart TD
+    Q[User question] --> A["ReAct agent (max 3 steps)"]
+    M[("Session memory (last 3 turns)")] --> A
+    A --> S[Search tool]
+    A --> G[Get document tool]
+    S --> H["Hybrid retriever: BM25 + vector + RRF + Cross-Encoder"]
+    G --> H
+    H --> R[Grounded answer with sources]
+```
+
+### Run the demo
+
+```bash
+python demo_task4.py
+```
+
+The demo covers a tool-calling question, a follow-up using session memory, a correct refusal and a document retrieval call.
+
+### Security boundaries
+
+The agent has only two **read-only** tools:
+
+| Tool | Purpose |
+| :--- | :--- |
+| `search_knowledge_base(query)` | Semantic search over the local vector store |
+| `get_document(doc_id)` | Reads a local text file |
+
+## Test Results
+
+| # | Question | Result | Retrieved source |
+| :-: | :--- | :--- | :--- |
+| 1 | What CVE was exploited on the Confluence server? | ✅ Correct (CVE-2023-22527) | `dfir_004` |
+| 2 | What tool was used to scan SMB shares? | ✅ Correct (SoftPerfect NetScan) | `dfir_001` |
+| 3 | What is the proxy tool dropped as `svhost.exe`? | ✅ Correct (QDoor) | `dfir_007` |
+| 4 | What is the alternative name for ValleyRAT? | ✅ Correct (Winos/Winos4.0) | `analysis_001` |
+| 5 | What is the due date for CVE-2026-104935? | ⚠️ Refused (insufficient evidence) | `kev_002` (wrong document) |
+| 6 | What firewall rule blocks APT29? | ✅ Refused (insufficient evidence) | None |
+
+> **Note:** Question 5 was a retrieval miss: the correct document (`kev_001`) was not retrieved. The system refused rather than guessing.
+
+## Dependencies
+
+Listed in `requirements.txt`: `langchain`, `langchain-community`, `langchain-text-splitters`, `chromadb`, `sentence-transformers`, `ollama`.
+
+## Troubleshooting
+
+| Issue | Solution |
+| :--- | :--- |
+| `ModuleNotFoundError` | Run `pip install -r requirements.txt` again |
+| `Ollama call failed` | Make sure `ollama serve` is running in a separate terminal |
+| `signal: killed` | Not enough RAM; try a smaller model such as `gemma:2b` |
+| Slow retrieval | Reduce `k` in `rag_app.py` or use a smaller embedding model |
